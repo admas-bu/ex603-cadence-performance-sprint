@@ -1,7 +1,7 @@
 # EX 603 · Unit 7 · Cadence Performance Sprint
 
 **Student:** Admas Kebede
-**Teammates:** "Completed individually (async)"
+**Teammates:** Completed individually
 
 Database: `ex603_music` (PostgreSQL), loaded with the Unit 4 DDL and data plus
 `load_data_unit7_scaleup.sql` (3,000,226 plays).
