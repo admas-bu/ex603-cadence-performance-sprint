@@ -1,0 +1,38 @@
+Limit  (cost=52294.01..52294.06 rows=20 width=50) (actual time=193.324..194.418 rows=20 loops=1)
+  Buffers: shared hit=16574 read=7016, temp read=511 written=514
+  ->  Sort  (cost=52294.01..52331.51 rows=15001 width=50) (actual time=193.322..194.416 rows=20 loops=1)
+        Sort Key: (round(((sum(p.play_duration_seconds))::numeric / 60.0), 1)) DESC NULLS LAST, a.account_id
+        Sort Method: top-N heapsort  Memory: 26kB
+        Buffers: shared hit=16574 read=7016, temp read=511 written=514
+        ->  Finalize GroupAggregate  (cost=50017.63..51894.84 rows=15001 width=50) (actual time=164.592..190.539 rows=41901 loops=1)
+              Group Key: a.account_id
+              Buffers: shared hit=16574 read=7016, temp read=511 written=514
+              ->  Gather Merge  (cost=50017.63..51569.82 rows=12500 width=26) (actual time=164.570..178.056 rows=73697 loops=1)
+                    Workers Planned: 2
+                    Workers Launched: 2
+                    Buffers: shared hit=16574 read=7016, temp read=511 written=514
+                    ->  Partial GroupAggregate  (cost=49017.61..49126.99 rows=6250 width=26) (actual time=135.149..141.911 rows=24566 loops=3)
+                          Group Key: a.account_id
+                          Buffers: shared hit=16574 read=7016, temp read=511 written=514
+                          ->  Sort  (cost=49017.61..49033.24 rows=6250 width=22) (actual time=135.117..136.834 rows=41017 loops=3)
+                                Sort Key: a.account_id
+                                Sort Method: external merge  Disk: 1360kB
+                                Buffers: shared hit=16574 read=7016, temp read=511 written=514
+                                Worker 0:  Sort Method: external merge  Disk: 1368kB
+                                Worker 1:  Sort Method: external merge  Disk: 1360kB
+                                ->  Hash Join  (cost=1632.27..48623.56 rows=6250 width=22) (actual time=32.679..123.305 rows=41017 loops=3)
+                                      Hash Cond: (p.user_id = a.account_id)
+                                      Buffers: shared hit=16500 read=7016
+                                      ->  Parallel Seq Scan on plays p  (cost=0.00..46974.88 rows=6250 width=8) (actual time=0.213..78.946 rows=41017 loops=3)
+                                            Filter: ((date(played_at) >= '2025-12-01'::date) AND (date(played_at) <= '2025-12-31'::date))
+                                            Rows Removed by Filter: 959059
+                                            Buffers: shared hit=14957 read=7016
+                                      ->  Hash  (cost=1007.12..1007.12 rows=50012 width=18) (actual time=32.391..32.391 rows=50012 loops=3)
+                                            Buckets: 65536  Batches: 1  Memory Usage: 2994kB
+                                            Buffers: shared hit=1521
+                                            ->  Seq Scan on accounts a  (cost=0.00..1007.12 rows=50012 width=18) (actual time=0.035..7.002 rows=50012 loops=3)
+                                                  Buffers: shared hit=1521
+Planning:
+  Buffers: shared hit=8
+Planning Time: 1.051 ms
+Execution Time: 194.799 ms
